@@ -2,7 +2,7 @@
 
 **Find the drift before it finds you.** A local-first CSV snapshot auditor that turns two exports into an explainable map of what shifted, disappeared, and deserves a second look.
 
-![Drift Atlas interface preview](assets/preview.svg)
+![Drift Atlas interface preview](preview.svg)
 
 ## Why this project
 

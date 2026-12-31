@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101510" />
+  <meta name="description" content="A local-first, explainable CSV snapshot auditor. See what changed, what went missing, and what deserves a second look." />
+  <title>Drift Atlas — Snapshot intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Drift Atlas home">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22.5 12 9l5.2 9.2L22 7l5 15.5H5Z"/><path d="M8 22.5h16M12 9l2.4 4.2M22 7l-2.8 6"/></svg></span>
+        <span class="brand-name">drift<span>atlas</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <button class="nav-item active"><span class="nav-icon">◫</span> Snapshot diff <span class="nav-arrow">↗</span></button>
+      <button class="nav-item" id="historyNav"><span class="nav-icon">◷</span> Review history</button>
+      <div class="sidebar-bottom">
+        <div class="privacy-card"><span class="privacy-icon">⌁</span><div><strong>Your data stays here</strong><p>Files are parsed locally.<br>Nothing is uploaded.</p></div></div>
+        <div class="profile"><div class="avatar">DA</div><div><strong>Analyst workspace</strong><small>Local session</small></div><span class="dots">···</span></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <b>Snapshot diff</b></div><div class="top-actions"><span class="local-badge"><i></i> LOCAL MODE</span><button class="help-button" id="helpBtn" aria-label="About Drift Atlas">?</button></div></header>
+      <div class="content">
+        <section class="intro"><div><div class="eyebrow"><span class="eyebrow-line"></span> CHANGE, MADE LEGIBLE</div><h1>Find the drift<br><em>before it finds you.</em></h1><p class="lead">Compare two data snapshots. Get a clear, explainable map of what shifted, disappeared, and needs a closer look.</p></div><div class="intro-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div><div class="art-center">Δ</div><span class="art-dot dot-one"></span><span class="art-dot dot-two"></span><span class="art-dot dot-three"></span><span class="art-label label-one">NEW SIGNAL</span><span class="art-label label-two">FIELD DRIFT</span></div></section>
+        <section class="compare-card"><div class="section-heading"><div><span class="step">01</span><h2>Choose your snapshots</h2></div><button class="sample-button" id="sampleBtn"><span>✦</span> Load sample data</button></div><div class="upload-grid"><label class="upload-zone" for="beforeFile"><input id="beforeFile" type="file" accept=".csv,text/csv"/><span class="file-index">A</span><span class="upload-glyph">↑</span><strong id="beforeName">Earlier snapshot</strong><small id="beforeHint">Drop a CSV here or <u>browse files</u></small><span class="file-state" id="beforeState">WAITING FOR FILE</span></label><div class="versus">→</div><label class="upload-zone" for="afterFile"><input id="afterFile" type="file" accept=".csv,text/csv"/><span class="file-index">B</span><span class="upload-glyph">↑</span><strong id="afterName">Later snapshot</strong><small id="afterHint">Drop a CSV here or <u>browse files</u></small><span class="file-state" id="afterState">WAITING FOR FILE</span></label></div><div class="compare-footer"><div class="key-note"><span>⌘</span> Match rows by a shared ID column</div><button class="compare-button" id="compareBtn" disabled>Map the drift <span>↗</span></button></div><div class="error-message" id="errorMessage" role="alert"></div></section>
+        <section class="results" id="results" hidden><div class="result-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> SNAPSHOT REPORT <span id="reportDate"></span></div><h2>Your change map</h2></div><button class="export-button" id="exportBtn">↓ Export report</button></div><div class="stats-grid" id="statsGrid"></div><div class="report-grid"><section class="panel trend-panel"><div class="panel-title"><div><span class="micro-label">CHANGE LANDSCAPE</span><h3>Where the data moved</h3></div><span class="legend"><i></i> Changed records</span></div><div class="chart-wrap" id="chartWrap"></div><div class="chart-foot"><span>Each mark represents a record</span><span id="chartFootRight"></span></div></section><section class="panel signal-panel"><div class="panel-title"><div><span class="micro-label">AT A GLANCE</span><h3>Signals worth a look</h3></div><span class="signal-count" id="signalCount"></span></div><div id="signals"></div></section></div><section class="panel changes-panel"><div class="panel-title changes-title"><div><span class="micro-label">ROW-BY-ROW</span><h3>Change ledger <span id="ledgerCount"></span></h3></div><div class="filters"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Find a record…"/></label><select id="filterSelect" aria-label="Filter changes"><option value="all">All changes</option><option value="changed">Changed</option><option value="added">Added</option><option value="removed">Removed</option></select></div></div><div class="table-scroll"><table><thead><tr><th>RECORD</th><th>CHANGE</th><th>WHAT MOVED</th><th>PREVIOUS</th><th>CURRENT</th></tr></thead><tbody id="ledgerBody"></tbody></table></div><div class="table-foot" id="tableFoot"></div></section><footer class="report-footer"><span>Drift Atlas <span class="footer-dot">·</span> Report generated in your browser</span><span id="reportRows"></span></footer></section>
+        <div class="bottom-note"><span class="note-mark">✳</span><span><strong>Built for the quiet changes.</strong> The missing value, the renamed field, the number that moved just enough to matter.</span><span class="note-coord">40°43′ N&nbsp; 73°59′ W</span></div>
+      </div>
+    </main>
+  </div>
+  <dialog id="aboutDialog"><button class="dialog-close" id="closeDialog" aria-label="Close">×</button><div class="eyebrow"><span class="eyebrow-line"></span> ABOUT THE PROJECT</div><h2>See the story<br>inside your snapshots.</h2><p>Drift Atlas compares CSV exports entirely in your browser. It identifies added and removed records, field-level changes, missing values, and numeric outliers—then shows its work in a row-by-row ledger.</p><div class="dialog-points"><span>01 <b>Local-first by design</b></span><span>02 <b>Explainable comparisons</b></span><span>03 <b>No setup or account needed</b></span></div><small>CSV files are read in memory and never sent to a server.</small></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

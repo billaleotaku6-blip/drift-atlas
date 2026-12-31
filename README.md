@@ -1,59 +1,45 @@
 # Drift Atlas
 
-**Find the drift before it finds you.** A local-first CSV snapshot auditor that turns two exports into an explainable map of what shifted, disappeared, and deserves a second look.
-
-![Drift Atlas interface preview](preview.svg)
-
-## Why this project
-
-Data changes often hide in routine exports: a field silently becomes blank, a price changes by an odd amount, a record vanishes, or a new column arrives without explanation. Drift Atlas makes those quiet changes visible and gives each result a row-by-row trail you can inspect.
+**Find the drift before it finds you.** Drift Atlas compares CSV snapshots and makes meaningful changes easier to review. It is a local-first browser app: source files are parsed in a Web Worker and are never uploaded.
 
 ## Try it
 
-1. Download or clone this repository.
-2. Open `index.html` in a modern browser.
-3. Choose **Load sample data**, then **Map the drift**.
-4. Search or filter the change ledger, then export the report as CSV.
+Open the deployed GitHub Pages site, click **Load sample data**, then **Map the drift**. The sample shows changed values, a newly blank field, added and removed records, an added column, and an unusually large numeric change. Downloadable copies are included as `accounts_before.csv` and `accounts_after.csv`.
 
-No install, account, build step, or server is required. To compare your own files, choose two CSVs with a shared unique identifier column (`id`, `*_id`, `uuid`, `key`, or `record_id`).
+To compare your own files, choose two CSVs with a shared unique identifier named `id`, `*_id`, `uuid`, `key`, or `record_id`. The app needs a secure browser context for Web Workers, so use GitHub Pages or a local web server rather than opening `index.html` directly as a file.
 
-## What it does
+## Features
 
-- Compares records by a detected shared identifier, independent of row order.
-- Shows added records, removed records, and field-level changes.
-- Flags values that became blank, schema additions/removals, and unusually large numeric movements.
-- Offers a searchable, filterable change ledger and downloadable CSV report.
-- Keeps source data in the browser; it is not uploaded or stored by the app.
-- Handles quoted CSV values, escaped quotes, commas inside cells, and UTF-8 BOMs.
+- Chunked CSV file reading and comparison in a Web Worker, keeping the interface responsive during larger imports.
+- Quoted values, escaped quotes, commas inside cells, CRLF line endings, and UTF-8 BOM handling.
+- Added and removed records, field-by-field changes, blanked values, schema changes, and numeric outlier hints.
+- Searchable and filterable change ledger, plus CSV export with spreadsheet formula-injection protection.
+- Optional browser-local history. Saved history contains file names, dates, and counts only; it does not store source rows or changed values.
+- Responsive layout, sample data, helpful validation errors, and a dependency-free browser test suite.
 
-## Implementation
+## Run the checks
 
-Drift Atlas uses plain HTML, CSS, and JavaScript. The CSV parser is a small state machine; the comparison engine builds maps keyed by the shared ID and compares common fields. Signals are derived from those differences, and the same result model feeds the visual summary, ledger, and exported report.
+Open `tests.html` on the deployed site. It runs the parser and comparison checks in the browser and shows passed or failed cases. No test framework or package install is required.
 
-## Current boundaries
+## Large-file behavior and limits
 
-- CSV files must have a header row and unique column names.
-- Both files must have a shared, unique key column with a recognized name.
-- Comparison is exact and case-sensitive for text values. The app does not infer that `29` and `$29.00` mean the same thing.
-- Numeric outlier hints are intentionally simple and should prompt review, not be treated as an automatic verdict.
-- The ledger displays up to 100 rows at once; the exported report includes every detected change.
+Files are read in chunks in a Web Worker, and comparison also runs in that worker so the UI remains responsive. To keep imports bounded, each file is limited to 100 MB and each snapshot to 250,000 rows. The worker retains parsed rows while comparing, so memory use still grows with file size. For especially large datasets, a future version could compare in batches or use IndexedDB-backed storage.
 
-## Next ideas
-
-- Let the user select the key column when names are unconventional.
-- Add a downloadable HTML report and a compact summary for pull requests.
-- Offer optional normalization rules for dates, whitespace, and currency.
-- Add a large-file mode using a streaming parser in a Web Worker.
+CSV headers must be unique, and both snapshots need the same recognized ID column with unique, non-empty values. Numeric outlier hints are review prompts, not automatic judgments. Text comparisons are exact and case-sensitive.
 
 ## Project structure
 
 ```text
 drift-atlas/
-├── index.html       # App structure and accessible controls
+├── index.html       # App interface
 ├── styles.css       # Responsive visual system
-├── app.js           # CSV parsing, comparison, signals, and export
-└── assets/
-    └── preview.svg  # Lightweight project preview graphic
+├── app.js           # UI, history, ledger, and export
+├── engine.js        # Pure CSV parsing and comparison logic
+├── csv-worker.js    # Chunked file reader and background comparison
+├── tests.html       # Browser test runner page
+├── tests.js         # Dependency-free parser/comparison checks
+├── accounts_before.csv # Downloadable earlier example snapshot
+└── accounts_after.csv  # Downloadable later example snapshot
 ```
 
 ## License
